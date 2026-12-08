@@ -11,7 +11,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.financetracker.common.domain.TransactionType;
 
-/** Plain unit tests: the mapper has no dependencies, so no Spring context is needed. */
+/** Plain unit tests: the mapper has no dependencies, so no Spring context is needed */
 class CategoryMapperTest {
 
     private final CategoryMapper mapper = new CategoryMapper();
@@ -28,7 +28,7 @@ class CategoryMapperTest {
                     .withDescription("Food shopping")
                     .withColor("#8B5CF6")
                     .build();
-            // id and timestamps are set by JPA, so BaseEntity has no setters; fill them in as a saved entity would have.
+            // id and timestamps are set by JPA, so BaseEntity has no setters; fill them in as a saved entity would have
             Instant created = Instant.parse("2026-01-01T10:00:00Z");
             Instant updated = Instant.parse("2026-02-01T10:00:00Z");
             ReflectionTestUtils.setField(category, "id", 42L);
@@ -113,7 +113,7 @@ class CategoryMapperTest {
 
         @Test
         void clearsOptionalFields_whenTheRequestOmitsThem() {
-            // Update is a full replacement (PUT), not a patch: leaving a field out clears it.
+            // Update is a full replacement (PUT), not a patch: leaving a field out clears it
             Category category = aCategory().ownedBy(7L).withDescription("Old").withColor("#000000").build();
 
             mapper.updateEntity(category, new CategoryRequest("Name", TransactionType.EXPENSE, null, null));

@@ -125,7 +125,7 @@ class CategoryRepositoryIT {
 
     @Test
     void rejectsUnknownType() {
-        // The Java enum can't hold an invalid type, so bypass JPA to prove the CHECK constraint itself.
+        // The Java enum can't hold an invalid type, so bypass JPA to prove the CHECK constraint itself
         assertThatThrownBy(() -> jdbc.update(
                 "INSERT INTO categories (user_id, name, type) VALUES (?, 'X', 'TRANSFER')", user.getId()))
                 .isInstanceOf(DataIntegrityViolationException.class)
@@ -138,7 +138,7 @@ class CategoryRepositoryIT {
 
         users.delete(user);
         users.flush();
-        // The database cascaded the delete; clear Hibernate's cache so the next query really hits the DB.
+        // The database cascaded the delete; clear Hibernate's cache so the next query really hits the DB
         entityManager.clear();
 
         assertThat(categories.findAllByUserIdOrderByTypeAscNameAsc(user.getId())).isEmpty();
@@ -203,7 +203,7 @@ class CategoryRepositoryIT {
         // ...another category's name is, ignoring case...
         assertThat(categories.existsByUserIdAndTypeAndNameIgnoreCaseAndIdNot(
                 user.getId(), EXPENSE, "FOOD", coffee.getId())).isTrue();
-        // ...but only within the same type and the same user.
+        // ...but only within the same type and the same user
         assertThat(categories.existsByUserIdAndTypeAndNameIgnoreCaseAndIdNot(
                 user.getId(), INCOME, "Food", coffee.getId())).isFalse();
         assertThat(categories.existsByUserIdAndTypeAndNameIgnoreCaseAndIdNot(

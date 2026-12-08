@@ -17,11 +17,11 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 
 /**
- * Each validation rule on {@link CategoryRequest}, tested at its boundaries.
+ * Each validation rule on {@link CategoryRequest}, tested at its boundaries
  *
  * No Spring needed: these are standard constraints, so a plain Hibernate Validator behaves exactly like the one
  * the controllers use. An unknown {@code type} can't be tested here, because Jackson refuses it before validation
- * runs; see {@link CategoryRequestJsonTest}.
+ * runs; see {@link CategoryRequestJsonTest}
  */
 class CategoryRequestValidationTest {
 
@@ -41,7 +41,7 @@ class CategoryRequestValidationTest {
         return validator.validate(request);
     }
 
-    /** Asserts there is exactly one violation, and that it is on the given field. */
+    /** Asserts there is exactly one violation, and that it is on the given field */
     private static void assertSingleViolationOn(CategoryRequest request, String field) {
         assertThat(validate(request))
                 .singleElement()
@@ -88,7 +88,7 @@ class CategoryRequestValidationTest {
 
     @Test
     void name_of50CharsPlusSurroundingSpaces_isValid() {
-        // Proves trimming happens before @Size is checked: the raw input is 54 characters.
+        // Proves trimming happens before @Size is checked: the raw input is 54 characters
         assertThat(validate(request("  " + "x".repeat(50) + "  ", TransactionType.EXPENSE, null, null))).isEmpty();
     }
 

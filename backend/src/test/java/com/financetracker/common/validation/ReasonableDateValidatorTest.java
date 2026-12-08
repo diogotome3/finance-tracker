@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.NullSource;
 
 /**
  * Plain unit test: the validator is created with {@code new} and a fixed Clock, so "today" is always 2026-06-15
- * and the upper bound is always 2027-06-15. No Spring needed.
+ * and the upper bound is always 2027-06-15. No Spring needed
  */
 class ReasonableDateValidatorTest {
 
@@ -30,7 +30,7 @@ class ReasonableDateValidatorTest {
             "2027-06-16, false",   // day after the maximum
     })
     void boundaries(LocalDate date, boolean expected) {
-        // The context is only needed for custom messages; this validator never touches it.
+        // The context is only needed for custom messages; this validator never touches it
         assertThat(validator.isValid(date, null)).isEqualTo(expected);
     }
 

@@ -13,8 +13,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import com.financetracker.support.TestcontainersConfiguration;
 
 /**
- * Checks what the API docs contain. That they are reachable without credentials is SecurityConfigIT's job.
- * No authentication is sent here either, so these requests would also fail if the docs stopped being public.
+ * Checks what the API docs contain. That they are reachable without credentials is SecurityConfigIT's job
+ * No authentication is sent here either, so these requests would also fail if the docs stopped being public
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -59,7 +59,7 @@ class OpenApiConfigIT {
                 .hasStatusOk()
                 .bodyJson()
                 .satisfies(json -> {
-                    // All five operations exist, under the Categories tag, each with a summary.
+                    // All five operations exist, under the Categories tag, each with a summary
                     for (String operation : new String[] {
                             "['/api/categories'].get", "['/api/categories'].post",
                             "['/api/categories/{id}'].get", "['/api/categories/{id}'].put",
@@ -67,7 +67,7 @@ class OpenApiConfigIT {
                         assertThat(json).extractingPath("$.paths" + operation + ".tags[0]").isEqualTo("Categories");
                         assertThat(json).extractingPath("$.paths" + operation + ".summary").asString().isNotBlank();
                     }
-                    // Status codes springdoc can't infer from the method signature.
+                    // Status codes springdoc can't infer from the method signature
                     assertThat(json).extractingPath("$.paths['/api/categories'].post.responses").asMap()
                             .containsKeys("201", "400", "409").doesNotContainKey("200");
                     assertThat(json).extractingPath("$.paths['/api/categories/{id}'].get.responses").asMap()

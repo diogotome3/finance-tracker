@@ -18,8 +18,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester.MockMvcRequest
 import com.financetracker.support.TestcontainersConfiguration;
 
 /**
- * Sends requests through the real security filter chain (MockMvc, no server).
- * /api/categories doesn't exist yet: CORS preflights are answered by the CORS filter before any controller lookup.
+ * Sends requests through the real security filter chain (MockMvc, no server)
+ * /api/categories doesn't exist yet: CORS preflights are answered by the CORS filter before any controller lookup
  */
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -50,7 +50,7 @@ class SecurityConfigIT {
 
     @Test
     void preflightForMethodNotAllowed_isRejected() {
-        // Only GET, POST, PUT and DELETE are allowed.
+        // Only GET, POST, PUT and DELETE are allowed
         assertThat(preflight(ALLOWED_ORIGIN, "PATCH"))
                 .hasStatus(HttpStatus.FORBIDDEN)
                 .doesNotContainHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN);
@@ -58,7 +58,7 @@ class SecurityConfigIT {
 
     @Test
     void preflightForHeaderNotAllowed_isRejected() {
-        // Only Content-Type is allowed.
+        // Only Content-Type is allowed
         assertThat(preflight(ALLOWED_ORIGIN, "POST").header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "X-Custom"))
                 .hasStatus(HttpStatus.FORBIDDEN)
                 .doesNotContainHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN);
@@ -79,20 +79,20 @@ class SecurityConfigIT {
 
     @Test
     void apiPaths_passSecurity() {
-        // 404, not 401/403: the request got through security; there's just no endpoint there yet.
+        // 404, not 401/403: the request got through security; there's just no endpoint there yet
         assertThat(mvc.get().uri("/api/does-not-exist")).hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
     void writesToApi_needNoCsrfToken() {
-        // With CSRF enabled this POST would be rejected with 403 for missing a token.
+        // With CSRF enabled this POST would be rejected with 403 for missing a token
         assertThat(mvc.post().uri("/api/does-not-exist").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
     void errorPage_isNotBlocked() {
-        // Exceptions are forwarded to /error. If security blocked it, every 500 would be turned into a 403.
+        // Exceptions are forwarded to /error. If security blocked it, every 500 would be turned into a 403
         assertThat(mvc.get().uri("/error"))
                 .satisfies(result -> assertThat(result.getResponse().getStatus()).isNotEqualTo(403));
     }
@@ -100,7 +100,7 @@ class SecurityConfigIT {
     @Test
     void deniedRequests_doNotCreateASession() {
         // Without STATELESS, Spring Security saves a denied request in a new HTTP session (to resume it after a
-        // login). Stateless means no session is ever created, so no JSESSIONID cookie.
+        // login). Stateless means no session is ever created, so no JSESSIONID cookie
         assertThat(mvc.get().uri("/some/other/path"))
                 .satisfies(result -> assertThat(result.getRequest().getSession(false)).isNull());
     }

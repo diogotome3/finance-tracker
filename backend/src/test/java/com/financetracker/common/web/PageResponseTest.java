@@ -17,7 +17,7 @@ import org.springframework.data.domain.PageRequest;
 
 /**
  * PageResponse is the only page shape the API exposes. These tests fix its JSON and prove none of
- * Spring Data's Page internals (pageable, sort, first, last, ...) leak into it.
+ * Spring Data's Page internals (pageable, sort, first, last, ...) leak into it
  */
 @JsonTest
 class PageResponseTest {
@@ -25,7 +25,7 @@ class PageResponseTest {
     @Autowired
     private JacksonTester<PageResponse<String>> json;
 
-    // 5 items, 2 per page, second page (0-based) -> holds items 3 and 4.
+    // 5 items, 2 per page, second page (0-based) -> holds items 3 and 4
     private final Page<String> secondPage = new PageImpl<>(List.of("c", "d"), PageRequest.of(1, 2), 5);
 
     @Test
@@ -41,7 +41,7 @@ class PageResponseTest {
 
     @Test
     void from_worksWithAMappedPage() {
-        // How controllers will use it: entities -> DTOs with Page.map, then wrap.
+        // How controllers will use it: entities -> DTOs with Page.map, then wrap
         PageResponse<String> response = PageResponse.from(secondPage.map(String::toUpperCase));
 
         assertThat(response.content()).containsExactly("C", "D");
@@ -74,7 +74,7 @@ class PageResponseTest {
     void isSerializedWithExactlyTheContractFields() throws Exception {
         JsonContent<PageResponse<String>> written = json.write(PageResponse.from(secondPage));
 
-        // STRICT: no missing and no extra fields.
+        // STRICT: no missing and no extra fields
         assertThat(written).isStrictlyEqualToJson("""
                 {
                   "content": ["c", "d"],

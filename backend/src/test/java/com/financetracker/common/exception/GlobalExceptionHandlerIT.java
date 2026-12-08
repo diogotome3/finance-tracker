@@ -38,7 +38,7 @@ import jakarta.validation.constraints.Positive;
 
 /**
  * Sends real requests (MockMvc, through the security filters and the DispatcherServlet) to a test-only controller
- * that fails in every way the handler knows about, and checks each response is the same Problem Details shape.
+ * that fails in every way the handler knows about, and checks each response is the same Problem Details shape
  */
 @Import({TestcontainersConfiguration.class, GlobalExceptionHandlerIT.ErrorTestController.class})
 @SpringBootTest
@@ -95,7 +95,7 @@ class GlobalExceptionHandlerIT {
 
     @Test
     void unknownEnumInBody_is400NamingTheField() {
-        // Jackson's own message here names com.financetracker.common.domain.TransactionType; it must not leak.
+        // Jackson's own message here names com.financetracker.common.domain.TransactionType; it must not leak
         MvcTestResult result = exchange(postJson("{\"name\": \"Food\", \"amount\": 5, \"type\": \"FOO\"}"));
 
         assertProblem(result, HttpStatus.BAD_REQUEST, "Malformed request body.");
@@ -157,7 +157,7 @@ class GlobalExceptionHandlerIT {
 
     @Test
     void databaseConstraintViolation_is409WithAGenericMessage() {
-        // A real CHECK violation from PostgreSQL: its message contains the SQL and the table name.
+        // A real CHECK violation from PostgreSQL: its message contains the SQL and the table name
         MvcTestResult result = exchange(mvc.get().uri(BASE + "/data-integrity"));
 
         assertProblem(result, HttpStatus.CONFLICT, "The request conflicts with existing data.");
@@ -197,7 +197,7 @@ class GlobalExceptionHandlerIT {
         return mvc.post().uri(BASE + "/body").contentType(MediaType.APPLICATION_JSON).content(json);
     }
 
-    /** The shape every error must have. Pass detail = null to skip checking Spring's own wording. */
+    /** The shape every error must have. Pass detail = null to skip checking Spring's own wording */
     private static void assertProblem(MvcTestResult result, HttpStatus status, String detail) {
         assertThat(result).hasStatus(status).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(result).bodyJson().extractingPath("$.status").isEqualTo(status.value());
@@ -206,7 +206,7 @@ class GlobalExceptionHandlerIT {
         if (detail != null) {
             assertThat(result).bodyJson().extractingPath("$.detail").isEqualTo(detail);
         }
-        // Nothing internal: no stack trace, no exception or class names, no SQL.
+        // Nothing internal: no stack trace, no exception or class names, no SQL
         assertThat(body(result))
                 .doesNotContainIgnoringCase("trace")
                 .doesNotContainIgnoringCase("exception")
@@ -230,7 +230,7 @@ class GlobalExceptionHandlerIT {
 
     // No @Validated here on purpose: since Spring 6.1 controllers validate @RequestParam constraints themselves
     // (HandlerMethodValidationException). @Validated would switch to the older AOP validation, which throws
-    // ConstraintViolationException with paths like "params.size" instead.
+    // ConstraintViolationException with paths like "params.size" instead
     @RestController
     @RequestMapping(BASE)
     static class ErrorTestController {
@@ -273,7 +273,7 @@ class GlobalExceptionHandlerIT {
 
         @GetMapping("/constraint-violation")
         void constraintViolation() {
-            // What a @Validated service would throw.
+            // What a @Validated service would throw
             throw new ConstraintViolationException(validator.validate(new Body("", null, null)));
         }
 

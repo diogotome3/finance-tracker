@@ -30,7 +30,7 @@ public class SecurityConfig {
                 .anyRequest().denyAll())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             // CSRF attacks rely on the browser sending cookies automatically. There is no login, no session and
-            // no cookie, so there is nothing to forge. Turn this back on if cookie-based authentication is added.
+            // no cookie, so there is nothing to forge. Turn this back on if cookie-based authentication is added
             .csrf(csrf -> csrf.disable())
             .cors(Customizer.withDefaults());   // uses the CorsConfigurationSource bean below
         return http.build();

@@ -15,12 +15,12 @@ import com.financetracker.category.Category;
 import com.financetracker.category.CategorySummary;
 import com.financetracker.common.domain.TransactionType;
 
-/** Plain unit tests: the mapper has no dependencies, so no Spring context is needed. */
+/** Plain unit tests: the mapper has no dependencies, so no Spring context is needed */
 class TransactionMapperTest {
 
     private final TransactionMapper mapper = new TransactionMapper();
 
-    /** id is set by JPA, so BaseEntity has no setter; fill it in as a saved category would have. */
+    /** id is set by JPA, so BaseEntity has no setter; fill it in as a saved category would have */
     private static Category savedCategory(long id, String name, TransactionType type, String color) {
         Category category = aCategory().ownedBy(7L).withName(name).withType(type).withColor(color).build();
         ReflectionTestUtils.setField(category, "id", id);
@@ -41,7 +41,7 @@ class TransactionMapperTest {
                 .on("2026-06-01")
                 .withNotes("Paid by card")
                 .build();
-        // id and timestamps are set by JPA; fill them in as a saved entity would have.
+        // id and timestamps are set by JPA; fill them in as a saved entity would have
         Instant created = Instant.parse("2026-06-01T10:00:00Z");
         Instant updated = Instant.parse("2026-06-02T10:00:00Z");
         ReflectionTestUtils.setField(transaction, "id", 42L);

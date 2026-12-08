@@ -13,10 +13,10 @@ import tools.jackson.databind.exc.InvalidFormatException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@link CategoryRequest} as Jackson reads it from a request body, using the app's real mapper.
+ * {@link CategoryRequest} as Jackson reads it from a request body, using the app's real mapper
  *
  * Covers what the validator can't see: an unknown {@code type} fails during deserialization, and normalisation
- * runs because Jackson builds records through their canonical constructor.
+ * runs because Jackson builds records through their canonical constructor
  */
 @JsonTest
 class CategoryRequestJsonTest {
@@ -64,7 +64,7 @@ class CategoryRequestJsonTest {
 
     @Test
     void lowercaseType_isRefused() {
-        // Enum names are case-sensitive: the API accepts exactly INCOME or EXPENSE.
+        // Enum names are case-sensitive: the API accepts exactly INCOME or EXPENSE
         assertThatThrownBy(() -> read("""
                 {"name": "Groceries", "type": "expense"}
                 """))

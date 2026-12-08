@@ -29,13 +29,13 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.exc.MismatchedInputException;
 
 /**
- * Turns every exception thrown while handling a request into an RFC 9457 Problem Details response.
+ * Turns every exception thrown while handling a request into an RFC 9457 Problem Details response
  *
- * The base class already handles Spring MVC's own exceptions (unknown URL → 404, wrong method → 405, ...).
- * The 400s are overridden to add an "errors" list; the domain, database and unexpected exceptions are added.
+ * The base class already handles Spring MVC's own exceptions (unknown URL → 404, wrong method → 405, ...)
+ * The 400s are overridden to add an "errors" list; the domain, database and unexpected exceptions are added
  *
  * Rule: "detail" is read by the client. Only our own messages go there, never ex.getMessage() of a library
- * exception (it can contain SQL, class names or other internals).
+ * exception (it can contain SQL, class names or other internals)
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -64,14 +64,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     // --- 400s with a list of field errors ---
 
-    /** {@code @Valid @RequestBody} failed. */
+    /** {@code @Valid @RequestBody} failed */
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 
         Stream<FieldErrorResponse> fieldErrors = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> new FieldErrorResponse(e.getField(), e.getDefaultMessage()));
-        // Class-level constraints (e.g. "from must not be after to") aren't tied to one field.
+        // Class-level constraints (e.g. "from must not be after to") aren't tied to one field
         Stream<FieldErrorResponse> globalErrors = ex.getBindingResult().getGlobalErrors().stream()
                 .map(e -> new FieldErrorResponse(null, e.getDefaultMessage()));
 
@@ -79,7 +79,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 headers, status, request);
     }
 
-    /** A constraint on a {@code @RequestParam} / {@code @PathVariable} failed, e.g. {@code @Max(100) int size}. */
+    /** A constraint on a {@code @RequestParam} / {@code @PathVariable} failed, e.g. {@code @Max(100) int size} */
     @Override
     protected ResponseEntity<Object> handleHandlerMethodValidationException(
             HandlerMethodValidationException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -93,7 +93,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return badRequest(ex, VALIDATION_FAILED, errors, headers, status, request);
     }
 
-    /** A required {@code @RequestParam} is missing. */
+    /** A required {@code @RequestParam} is missing */
     @Override
     protected ResponseEntity<Object> handleMissingServletRequestParameter(
             MissingServletRequestParameterException ex, HttpHeaders headers, HttpStatusCode status,
@@ -103,7 +103,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 headers, status, request);
     }
 
-    /** A parameter can't be converted to its type, e.g. {@code ?type=FOO} for an enum or {@code ?page=abc}. */
+    /** A parameter can't be converted to its type, e.g. {@code ?type=FOO} for an enum or {@code ?page=abc} */
     @Override
     protected ResponseEntity<Object> handleTypeMismatch(
             TypeMismatchException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -113,8 +113,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /**
-     * The body isn't valid JSON, or a value has the wrong type ({@code "amount": "abc"}, {@code "type": "FOO"}).
-     * Jackson's message names our classes and quotes the input, so it is never sent to the client.
+     * The body isn't valid JSON, or a value has the wrong type ({@code "amount": "abc"}, {@code "type": "FOO"})
+     * Jackson's message names our classes and quotes the input, so it is never sent to the client
      */
     @Override
     protected ResponseEntity<Object> handleHttpMessageNotReadable(
@@ -135,7 +135,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * Validation that ran outside a controller, e.g. on a {@code @Validated} service. Controller parameters raise
-     * {@link HandlerMethodValidationException} instead; this is a safety net.
+     * {@link HandlerMethodValidationException} instead; this is a safety net
      */
     @ExceptionHandler(ConstraintViolationException.class)
     ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
@@ -153,7 +153,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     /**
      * A database constraint rejected the change. Services check the common cases first and throw a
      * {@link ConflictException} with a friendly message; this catches what slips past them (e.g. two
-     * requests racing). The exception message contains SQL, table names and values, so it is only logged.
+     * requests racing). The exception message contains SQL, table names and values, so it is only logged
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
@@ -161,14 +161,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The request conflicts with existing data.");
     }
 
-    /** Anything else is a bug. The full exception goes to the log; the client learns nothing about it. */
+    /** Anything else is a bug. The full exception goes to the log; the client learns nothing about it */
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception ex) {
         log.error("Unexpected error", ex);
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.");
     }
 
-    /** "create.request.name" → "name": the client doesn't know our method and parameter names. */
+    /** "create.request.name" → "name": the client doesn't know our method and parameter names */
     private static String lastNodeName(Path path) {
         String name = null;
         for (Path.Node node : path) {
@@ -177,7 +177,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return name;
     }
 
-    /** A 400 with our detail and the errors list, sent through the base class's single exit point. */
+    /** A 400 with our detail and the errors list, sent through the base class's single exit point */
     private ResponseEntity<Object> badRequest(Exception ex, String detail, List<FieldErrorResponse> errors,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
 

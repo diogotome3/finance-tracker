@@ -13,7 +13,7 @@ import com.financetracker.common.domain.TransactionType;
 
 /**
  * The normalisation in {@link TransactionRequest}'s constructor. That 12.345 is not rounded is proven by
- * TransactionRequestValidationTest, which still rejects it.
+ * TransactionRequestValidationTest, which still rejects it
  */
 class TransactionRequestTest {
 
@@ -41,7 +41,7 @@ class TransactionRequestTest {
             "12.340, 12.34",   // 3 decimals, but an exact number of cents
     })
     void amount_isSetToScale2(String amount, String expected) {
-        // isEqualTo, not isEqualByComparingTo: BigDecimal.equals also compares the scale, which is what's tested.
+        // isEqualTo, not isEqualByComparingTo: BigDecimal.equals also compares the scale, which is what's tested
         assertThat(request("Weekly groceries", amount, null).amount()).isEqualTo(new BigDecimal(expected));
     }
 }

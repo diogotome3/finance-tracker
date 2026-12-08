@@ -31,12 +31,12 @@ import com.financetracker.common.security.CurrentUserProvider;
 import com.financetracker.transaction.TransactionRepository;
 
 /**
- * Business rules of {@link CategoryService}, with the repository and current user mocked.
+ * Business rules of {@link CategoryService}, with the repository and current user mocked
  *
  * The mapper is the real one: it is a pure function, and mocking it would only add stubbing. Called directly
  * like this, the service has no Spring proxy, so {@code @Transactional} is not exercised here. The queries
  * themselves (ownership filter, sorting, case-insensitive match) are proven against PostgreSQL in
- * {@link CategoryRepositoryIT}.
+ * {@link CategoryRepositoryIT}
  */
 @ExtendWith(MockitoExtension.class)
 class CategoryServiceTest {
@@ -58,11 +58,11 @@ class CategoryServiceTest {
     void setUp() {
         service = new CategoryService(categoryRepository, new CategoryMapper(), currentUserProvider,
                 transactionRepository);
-        // Every service method asks for the current user, so this stub is used by every test (strict stubs).
+        // Every service method asks for the current user, so this stub is used by every test (strict stubs)
         when(currentUserProvider.currentUserId()).thenReturn(USER_ID);
     }
 
-    /** A category as a saved entity would look: with an id. */
+    /** A category as a saved entity would look: with an id */
     private static Category savedCategory(long id, long ownerId, String name, TransactionType type) {
         Category category = aCategory().ownedBy(ownerId).withName(name).withType(type).build();
         ReflectionTestUtils.setField(category, "id", id);
@@ -132,7 +132,7 @@ class CategoryServiceTest {
         @Test
         void ownedByAnotherUser_behavesExactlyLikeNotFound() {
             // Category 42 exists, but belongs to someone else. The service must look it up scoped to the
-            // current user (so the repository finds nothing), never by id alone.
+            // current user (so the repository finds nothing), never by id alone
             // (The filtering itself is proven against the database in CategoryRepositoryIT.)
             when(categoryRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.empty());
 
@@ -189,7 +189,7 @@ class CategoryServiceTest {
 
         @Test
         void duplicateNameInDifferentCase_throwsConflict_andSavesNothing() {
-            // The repository's case-insensitive match is proven in CategoryRepositoryIT; here it reports a match.
+            // The repository's case-insensitive match is proven in CategoryRepositoryIT; here it reports a match
             when(categoryRepository.existsByUserIdAndTypeAndNameIgnoreCase(USER_ID, EXPENSE, "groceries"))
                     .thenReturn(true);
 
@@ -215,7 +215,7 @@ class CategoryServiceTest {
     @Nested
     class Update {
 
-        /** Like the real repository, saveAndFlush returns the entity it was given. */
+        /** Like the real repository, saveAndFlush returns the entity it was given */
         private void saveAndFlushReturnsItsArgument() {
             when(categoryRepository.saveAndFlush(any(Category.class))).thenAnswer(inv -> inv.getArgument(0));
         }
@@ -245,7 +245,7 @@ class CategoryServiceTest {
             assertThat(result.description()).isEqualTo("Weekly shop");
             assertThat(result.color()).isEqualTo("#8B5CF6");
             // The loaded entity is changed and flushed straight away, so auditing has set updatedAt before the
-            // response is built from it (CategoryApiIT proves the timestamps against the database).
+            // response is built from it (CategoryApiIT proves the timestamps against the database)
             assertThat(category.getName()).isEqualTo("Groceries");
             verify(categoryRepository).saveAndFlush(category);
         }
@@ -266,7 +266,7 @@ class CategoryServiceTest {
 
         @Test
         void duplicateCheck_usesTheNewType() {
-            // Moving "Food" to INCOME must clash with an existing INCOME category, not an EXPENSE one.
+            // Moving "Food" to INCOME must clash with an existing INCOME category, not an EXPENSE one
             Category category = savedCategory(5L, USER_ID, "Food", EXPENSE);
             when(categoryRepository.findByIdAndUserId(5L, USER_ID)).thenReturn(Optional.of(category));
             when(transactionRepository.existsByCategoryId(5L)).thenReturn(false);
@@ -281,7 +281,7 @@ class CategoryServiceTest {
 
         @Test
         void changingOnlyTheCaseOfItsOwnName_isAllowed() {
-            // The query excludes the category being updated, so its own name is no conflict (verified in the IT).
+            // The query excludes the category being updated, so its own name is no conflict (verified in the IT)
             Category category = savedCategory(5L, USER_ID, "Coffee", EXPENSE);
             when(categoryRepository.findByIdAndUserId(5L, USER_ID)).thenReturn(Optional.of(category));
             saveAndFlushReturnsItsArgument();

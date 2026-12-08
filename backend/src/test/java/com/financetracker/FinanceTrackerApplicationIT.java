@@ -65,7 +65,7 @@ class FinanceTrackerApplicationIT {
 
     @Test
     void bindsAppPropertiesFromApplicationYaml_andProvidesAClock() {
-        // Proves the real application.yaml binds and @ConfigurationPropertiesScan registers AppProperties.
+        // Proves the real application.yaml binds and @ConfigurationPropertiesScan registers AppProperties
         assertThat(appProperties.defaultUserId()).isEqualTo(1L);
         assertThat(appProperties.currency().getCurrencyCode()).isEqualTo("EUR");
         assertThat(appProperties.cors().allowedOrigins()).isNotEmpty();
@@ -74,8 +74,8 @@ class FinanceTrackerApplicationIT {
 
     @Test
     void currentUserIsTheSeededDefaultUser() {
-        // Links app.default-user-id to the V5 seed: pointing it at a missing user would break every write.
-        // Also proves exactly one CurrentUserProvider bean exists (zero or two would fail the context).
+        // Links app.default-user-id to the V5 seed: pointing it at a missing user would break every write
+        // Also proves exactly one CurrentUserProvider bean exists (zero or two would fail the context)
         assertThat(users.existsById(currentUserProvider.currentUserId())).isTrue();
     }
 }

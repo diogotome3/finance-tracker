@@ -14,8 +14,8 @@ import org.springframework.boot.validation.autoconfigure.ValidationAutoConfigura
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Binds AppProperties in a tiny Spring context (no web server, no database), so each case is fast.
- * Proves the app refuses to start when an app.* setting is missing or invalid.
+ * Binds AppProperties in a tiny Spring context (no web server, no database), so each case is fast
+ * Proves the app refuses to start when an app.* setting is missing or invalid
  */
 class AppPropertiesTest {
 
@@ -29,7 +29,7 @@ class AppPropertiesTest {
     private static final String VALID_ORIGINS = "app.cors.allowed-origins=http://localhost:5173";
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
-            // Needed for @Validated to have a validator to run.
+            // Needed for @Validated to have a validator to run
             .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class))
             .withUserConfiguration(Config.class);
 
@@ -45,7 +45,7 @@ class AppPropertiesTest {
                     AppProperties properties = context.getBean(AppProperties.class);
                     assertThat(properties.defaultUserId()).isEqualTo(1L);
                     assertThat(properties.currency()).isEqualTo(Currency.getInstance("EUR"));
-                    // A comma-separated value becomes a list.
+                    // A comma-separated value becomes a list
                     assertThat(properties.cors().allowedOrigins())
                             .containsExactly("http://localhost:5173", "http://localhost:3000");
                 });
@@ -72,7 +72,7 @@ class AppPropertiesTest {
 
     @Test
     void failsWhenCurrencyIsNotAnIsoCode() {
-        // Fails while converting "XYZ" to java.util.Currency, before validation even runs.
+        // Fails while converting "XYZ" to java.util.Currency, before validation even runs
         runner.withPropertyValues(VALID_USER_ID, "app.currency=XYZ", VALID_ORIGINS)
                 .run(context -> assertThat(context).hasFailed());
     }
@@ -85,7 +85,7 @@ class AppPropertiesTest {
 
     @Test
     void failsWhenAllowedOriginsAreEmpty() {
-        // Only caught because of @Valid on the nested Cors record.
+        // Only caught because of @Valid on the nested Cors record
         runner.withPropertyValues(VALID_USER_ID, VALID_CURRENCY, "app.cors.allowed-origins=")
                 .run(context -> assertThat(context).hasFailed());
     }

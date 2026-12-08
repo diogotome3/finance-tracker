@@ -74,7 +74,7 @@ class TransactionRepositoryIT {
     void persistsAmountExactly_andSetsAuditTimestamps() {
         Transaction saved = transactions.saveAndFlush(
                 anExpense().in(food).amount("12.30").on("2026-11-03").withNotes("Lunch").build());
-        // Drop the cached entity so findById really reads the row back from PostgreSQL.
+        // Drop the cached entity so findById really reads the row back from PostgreSQL
         entityManager.clear();
 
         Transaction loaded = transactions.findById(saved.getId()).orElseThrow();
@@ -133,7 +133,7 @@ class TransactionRepositoryIT {
 
     @Test
     void rejectsUnknownType() {
-        // The Java enum can't hold an invalid type, so bypass JPA to prove the CHECK constraint itself.
+        // The Java enum can't hold an invalid type, so bypass JPA to prove the CHECK constraint itself
         assertThatThrownBy(() -> jdbc.update("""
                 INSERT INTO transactions (user_id, category_id, type, description, amount, transaction_date)
                 VALUES (?, ?, 'TRANSFER', 'X', 1.00, DATE '2026-01-01')
@@ -145,7 +145,7 @@ class TransactionRepositoryIT {
     @ParameterizedTest
     @ValueSource(strings = {"category_id", "description", "transaction_date"})
     void rejectsMissingRequiredColumn(String column) {
-        // Plain SQL so we test the NOT NULL in the schema, not Hibernate's own null checks.
+        // Plain SQL so we test the NOT NULL in the schema, not Hibernate's own null checks
         String categoryId = column.equals("category_id") ? "NULL" : food.getId().toString();
         String description = column.equals("description") ? "NULL" : "'X'";
         String date = column.equals("transaction_date") ? "NULL" : "DATE '2026-01-01'";
@@ -180,7 +180,7 @@ class TransactionRepositoryIT {
     void rejectsDeletingCategoryStillInUse() {
         transactions.saveAndFlush(anExpense().in(food).build());
         // Otherwise Hibernate itself refuses (managed transaction -> removed category) before any SQL runs,
-        // and we want to prove the *database* rejects it, like in a fresh request.
+        // and we want to prove the *database* rejects it, like in a fresh request
         entityManager.clear();
 
         categories.deleteById(food.getId());
@@ -196,7 +196,7 @@ class TransactionRepositoryIT {
 
         users.delete(user);
         users.flush();
-        // The database cascaded the delete; clear Hibernate's cache so the next query really hits the DB.
+        // The database cascaded the delete; clear Hibernate's cache so the next query really hits the DB
         entityManager.clear();
 
         assertThat(transactions.findById(saved.getId())).isEmpty();
@@ -223,13 +223,13 @@ class TransactionRepositoryIT {
         Transaction tiedSecond = transactions.saveAndFlush(anExpense().in(food).on("2026-05-01").build());
         entityManager.clear();
 
-        // A page smaller than the result, so the count query is exercised too.
+        // A page smaller than the result, so the count query is exercised too
         Page<Transaction> firstPage = transactions.findAllByUserId(user.getId(),
                 PageRequest.of(0, 2, TransactionRepository.NEWEST_FIRST));
         Page<Transaction> secondPage = transactions.findAllByUserId(user.getId(),
                 PageRequest.of(1, 2, TransactionRepository.NEWEST_FIRST));
 
-        // Same date: the higher id (saved later) comes first.
+        // Same date: the higher id (saved later) comes first
         assertThat(firstPage.getContent()).containsExactly(tiedSecond, tiedFirst);
         assertThat(secondPage.getContent()).containsExactly(oldest);
         assertThat(firstPage.getTotalElements()).isEqualTo(3);

@@ -20,8 +20,8 @@ import jakarta.validation.Validator;
 
 /**
  * The unit tests call {@code new ReasonableDateValidator(clock)} themselves. This one proves Spring's Validator
- * can build it too (injecting the Clock bean) and that both annotations are picked up on a real record.
- * Without Spring's factory, Hibernate Validator would fail: the validator has no no-argument constructor.
+ * can build it too (injecting the Clock bean) and that both annotations are picked up on a real record
+ * Without Spring's factory, Hibernate Validator would fail: the validator has no no-argument constructor
  */
 class DateConstraintsWiringTest {
 
@@ -55,7 +55,7 @@ class DateConstraintsWiringTest {
         runner.run(context -> {
             Validator validator = context.getBean(Validator.class);
 
-            // 2027-06-16 is one day past the fixed Clock's today + 1 year, so this also proves the bean Clock was used.
+            // 2027-06-16 is one day past the fixed Clock's today + 1 year, so this also proves the bean Clock was used
             Set<ConstraintViolation<Filter>> violations =
                     validator.validate(new Filter(LocalDate.of(2026, 1, 1), LocalDate.of(2027, 6, 16)));
 

@@ -6,8 +6,8 @@ import com.financetracker.common.config.AppProperties;
 
 
 /**
- * MVP implementation: every request acts as the configured default user (app.default-user-id).
- * Replace with an implementation backed by Spring Security when authentication is added.
+ * MVP implementation: every request acts as the configured default user (app.default-user-id)
+ * Replace with an implementation backed by Spring Security when authentication is added
  */
 @Component
 public class DefaultUserProvider implements CurrentUserProvider {

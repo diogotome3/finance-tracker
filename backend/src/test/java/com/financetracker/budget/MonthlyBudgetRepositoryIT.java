@@ -57,7 +57,7 @@ class MonthlyBudgetRepositoryIT {
     void persistsBudgetExactly_andSetsAuditTimestamps() {
         MonthlyBudget saved = budgets.saveAndFlush(
                 aMonthlyBudget().ownedBy(user.getId()).forYear(2026).forMonth(11).withAmount("1500.50").build());
-        // Drop the cached entity so findById really reads the row back from PostgreSQL.
+        // Drop the cached entity so findById really reads the row back from PostgreSQL
         entityManager.clear();
 
         MonthlyBudget loaded = budgets.findById(saved.getId()).orElseThrow();
@@ -65,7 +65,7 @@ class MonthlyBudgetRepositoryIT {
         assertThat(loaded.getUserId()).isEqualTo(user.getId());
         assertThat(loaded.getYear()).isEqualTo(2026);
         assertThat(loaded.getMonth()).isEqualTo(11);
-        // isEqualTo on BigDecimal also compares scale: 1500.50 must come back as 1500.50.
+        // isEqualTo on BigDecimal also compares scale: 1500.50 must come back as 1500.50
         assertThat(loaded.getAmount()).isEqualTo(new BigDecimal("1500.50"));
         assertThat(loaded.getCreatedAt()).isNotNull();
         assertThat(loaded.getUpdatedAt()).isNotNull();
@@ -119,7 +119,7 @@ class MonthlyBudgetRepositoryIT {
     @ParameterizedTest
     @ValueSource(ints = {2000, 2100})
     void allowsBoundaryYears(int year) {
-        // BETWEEN is inclusive: guard against someone "fixing" it to > / <.
+        // BETWEEN is inclusive: guard against someone "fixing" it to > / <
         MonthlyBudget saved = budgets.saveAndFlush(aMonthlyBudget().ownedBy(user.getId()).forYear(year).build());
 
         assertThat(saved.getId()).isNotNull();
@@ -136,7 +136,7 @@ class MonthlyBudgetRepositoryIT {
 
     @Test
     void allowsZeroAmount() {
-        // 0 is a real budget: "no spending planned this month".
+        // 0 is a real budget: "no spending planned this month"
         MonthlyBudget saved = budgets.saveAndFlush(aMonthlyBudget().ownedBy(user.getId()).withAmount("0").build());
 
         assertThat(saved.getId()).isNotNull();
@@ -145,7 +145,7 @@ class MonthlyBudgetRepositoryIT {
     @ParameterizedTest
     @ValueSource(strings = {"budget_year", "budget_month", "amount"})
     void rejectsMissingRequiredColumn(String column) {
-        // The entity uses primitives, which can't be null, so bypass JPA to prove the NOT NULL itself.
+        // The entity uses primitives, which can't be null, so bypass JPA to prove the NOT NULL itself
         String year = column.equals("budget_year") ? "NULL" : "2026";
         String month = column.equals("budget_month") ? "NULL" : "1";
         String amount = column.equals("amount") ? "NULL" : "100.00";
@@ -173,7 +173,7 @@ class MonthlyBudgetRepositoryIT {
 
         users.delete(user);
         users.flush();
-        // The database cascaded the delete; clear Hibernate's cache so the next query really hits the DB.
+        // The database cascaded the delete; clear Hibernate's cache so the next query really hits the DB
         entityManager.clear();
 
         assertThat(budgets.findById(saved.getId())).isEmpty();
@@ -185,13 +185,13 @@ class MonthlyBudgetRepositoryIT {
     void findByUserIdAndYearAndMonth_returnsOnlyThatUsersBudgetForThatMonth() {
         MonthlyBudget november = budgets.saveAndFlush(
                 aMonthlyBudget().ownedBy(user.getId()).forYear(2026).forMonth(11).build());
-        // Decoys: each differs from the target in exactly one of user / year / month.
+        // Decoys: each differs from the target in exactly one of user / year / month
         budgets.saveAndFlush(aMonthlyBudget().ownedBy(user.getId()).forYear(2026).forMonth(10).build());
         budgets.saveAndFlush(aMonthlyBudget().ownedBy(user.getId()).forYear(2025).forMonth(11).build());
         budgets.saveAndFlush(aMonthlyBudget().ownedBy(otherUser.getId()).forYear(2026).forMonth(11).build());
 
         assertThat(budgets.findByUserIdAndYearAndMonth(user.getId(), 2026, 11)).contains(november);
-        // No budget set for that month -> empty, not null.
+        // No budget set for that month -> empty, not null
         assertThat(budgets.findByUserIdAndYearAndMonth(user.getId(), 2026, 12)).isEmpty();
     }
 }

@@ -12,14 +12,14 @@ import org.springframework.data.auditing.DateTimeProvider;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 
 /**
- * Fills {@code @CreatedDate} / {@code @LastModifiedDate} on every entity.
+ * Fills {@code @CreatedDate} / {@code @LastModifiedDate} on every entity
  *
  * Timestamps are truncated to microseconds, the precision of PostgreSQL's TIMESTAMPTZ. Otherwise the entity in
  * memory keeps Java's nanoseconds while the database rounds them away, and a response built right after a save
- * would show a different timestamp than every later read of the same row.
+ * would show a different timestamp than every later read of the same row
  *
  * Imports {@link ClockConfig} because the provider needs the Clock: slice tests ({@code @DataJpaTest}) that import
- * only this class still get it.
+ * only this class still get it
  */
 @Configuration
 @EnableJpaAuditing(dateTimeProviderRef = "auditingDateTimeProvider")

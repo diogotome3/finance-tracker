@@ -3,7 +3,7 @@ package com.financetracker.common.web;
 import java.util.List;
 import org.springframework.data.domain.Page;
 
-/** The API's page shape, so responses don't expose Spring Data's Page JSON. {@code page} is 0-based. */
+/** The API's page shape, so responses don't expose Spring Data's Page JSON. {@code page} is 0-based */
 public record PageResponse<T> (
     List<T> content,
     int page,
