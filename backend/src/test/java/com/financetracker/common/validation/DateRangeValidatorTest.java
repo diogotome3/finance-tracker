@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-/** Plain unit test of the from/to rule. Empty CSV cells become null, i.e. a missing bound. */
+/** Plain unit test of the from/to rule. Empty CSV cells become null, i.e. a missing bound */
 class DateRangeValidatorTest {
 
-    /** The smallest possible DateRange: a record's from()/to() accessors implement the interface. */
+    /** The smallest possible DateRange: a record's from()/to() accessors implement the interface */
     record Range(LocalDate from, LocalDate to) implements DateRange {
     }
 

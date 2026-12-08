@@ -10,10 +10,10 @@ import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
 /**
- * On a class implementing {@link DateRange}: {@code from} must not be after {@code to}.
+ * On a class implementing {@link DateRange}: {@code from} must not be after {@code to}
  *
- * Either bound may be missing (an open range such as "everything since March"); the same day for both is valid.
- * Being class-level, a violation has no field, so the API reports it with {@code "field": null}.
+ * Either bound may be missing (an open range such as "everything since March"); the same day for both is valid
+ * Being class-level, a violation has no field, so the API reports it with {@code "field": null}
  */
 @Documented
 @Target(ElementType.TYPE)

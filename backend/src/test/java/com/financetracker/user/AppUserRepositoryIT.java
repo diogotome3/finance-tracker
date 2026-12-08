@@ -15,7 +15,7 @@ import com.financetracker.common.config.JpaAuditingConfig;
 import com.financetracker.support.TestcontainersConfiguration;
 
 // @DataJpaTest loads only the JPA slice and does not pick up @Configuration classes,
-// so auditing has to be imported explicitly or the timestamps stay null.
+// so auditing has to be imported explicitly or the timestamps stay null
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({TestcontainersConfiguration.class, JpaAuditingConfig.class})

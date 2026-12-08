@@ -52,7 +52,7 @@ public class CategoryService {
     public CategoryResponse create(CategoryRequest request) {
         long userId = currentUserProvider.currentUserId();
         if (categoryRepository.existsByUserIdAndTypeAndNameIgnoreCase(userId, request.type(), request.name())) {
-            // "An" fits both types: expense, income.
+            // "An" fits both types: expense, income
             throw new ConflictException("An " + request.type().name().toLowerCase() + " category named '"
                     + request.name() + "' already exists");
         }
@@ -74,7 +74,7 @@ public class CategoryService {
                     + request.name() + "' already exists");
         }
         categoryMapper.updateEntity(category, request);
-        // Flush now, not at commit: auditing sets updatedAt during the flush, and the response is built from it.
+        // Flush now, not at commit: auditing sets updatedAt during the flush, and the response is built from it
         return categoryMapper.toResponse(categoryRepository.saveAndFlush(category));
     }
 

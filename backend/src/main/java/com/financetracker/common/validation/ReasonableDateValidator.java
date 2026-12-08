@@ -7,10 +7,10 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
 /**
- * Checks {@link ReasonableDate}: from 2000-01-01 to one year after today, both inclusive.
+ * Checks {@link ReasonableDate}: from 2000-01-01 to one year after today, both inclusive
  *
  * Spring creates validators as beans, so the Clock bean is injected here. Tests pass a fixed Clock instead, so
- * "today" doesn't depend on the day the tests run.
+ * "today" doesn't depend on the day the tests run
  */
 public class ReasonableDateValidator implements ConstraintValidator<ReasonableDate, LocalDate> {
 
@@ -27,7 +27,7 @@ public class ReasonableDateValidator implements ConstraintValidator<ReasonableDa
         if (value == null) {
             return true; // null is @NotNull's job, so a missing date is valid here
         }
-        // Read "today" on every call: the validator lives as long as the app, the date doesn't.
+        // Read "today" on every call: the validator lives as long as the app, the date doesn't
         LocalDate max = LocalDate.now(clock).plusYears(1);
         return !value.isBefore(MIN) && !value.isAfter(max);
     }

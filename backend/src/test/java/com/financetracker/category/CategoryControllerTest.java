@@ -35,12 +35,12 @@ import com.financetracker.common.exception.ResourceNotFoundException;
 import com.financetracker.common.security.SecurityConfig;
 
 /**
- * The HTTP contract of {@link CategoryController}: binding, validation, status codes and the error format.
+ * The HTTP contract of {@link CategoryController}: binding, validation, status codes and the error format
  *
  * A web slice: controllers, the GlobalExceptionHandler, Jackson and validation, with the service mocked and no
  * database. {@code @WebMvcTest} skips {@code @Configuration} classes, so the real security rules are imported
- * (otherwise Spring Security's defaults answer 401/403), together with the properties their CORS bean needs.
- * The business rules behind each 404/409 are tested in {@link CategoryServiceTest}.
+ * (otherwise Spring Security's defaults answer 401/403), together with the properties their CORS bean needs
+ * The business rules behind each 404/409 are tested in {@link CategoryServiceTest}
  */
 @WebMvcTest(CategoryController.class)
 @Import(SecurityConfig.class)
@@ -72,7 +72,7 @@ class CategoryControllerTest {
 
             assertThat(result).hasStatusOk().hasContentTypeCompatibleWith(MediaType.APPLICATION_JSON);
             assertThat(result).bodyJson().extractingPath("$[*].name").asArray().containsExactly("Food", "Salary");
-            // A plain array, not a page: categories are not paginated.
+            // A plain array, not a page: categories are not paginated
             assertThat(result).bodyJson().extractingPath("$.length()").isEqualTo(2);
         }
 
@@ -153,7 +153,7 @@ class CategoryControllerTest {
                     {"name": "  Food  ", "type": "EXPENSE", "description": "Groceries", "color": "#8B5CF6"}
                     """).exchange();
 
-            // The record's compact constructor trims the name while Jackson binds it.
+            // The record's compact constructor trims the name while Jackson binds it
             verify(categoryService).create(new CategoryRequest("Food", EXPENSE, "Groceries", "#8B5CF6"));
         }
 
@@ -181,7 +181,7 @@ class CategoryControllerTest {
 
         @Test
         void missingType_is400WithAFieldError() {
-            // Parses fine to type = null; @NotNull rejects it during validation.
+            // Parses fine to type = null; @NotNull rejects it during validation
             MvcTestResult result = postJson("""
                     {"name": "Food"}
                     """).exchange();
@@ -192,7 +192,7 @@ class CategoryControllerTest {
 
         @Test
         void unknownType_is400WithAFieldError() {
-            // Fails earlier than validation: Jackson can't turn "FOO" into the enum.
+            // Fails earlier than validation: Jackson can't turn "FOO" into the enum
             MvcTestResult result = postJson("""
                     {"name": "Food", "type": "FOO"}
                     """).exchange();
@@ -308,13 +308,13 @@ class CategoryControllerTest {
         return mvc.put().uri(BASE + "/" + id).contentType(MediaType.APPLICATION_JSON).content(json);
     }
 
-    /** A Bean Validation failure: 400 Problem Details whose errors list names the field. */
+    /** A Bean Validation failure: 400 Problem Details whose errors list names the field */
     private static void assertValidationError(MvcTestResult result, String field) {
         assertProblem(result, HttpStatus.BAD_REQUEST, "Request validation failed.");
         assertThat(result).bodyJson().extractingPath("$.errors[*].field").asArray().contains(field);
     }
 
-    /** The RFC 9457 shape every error response has; GlobalExceptionHandlerIT covers the rest of the format. */
+    /** The RFC 9457 shape every error response has; GlobalExceptionHandlerIT covers the rest of the format */
     private static void assertProblem(MvcTestResult result, HttpStatus status, String detail) {
         assertThat(result).hasStatus(status).hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
         assertThat(result).bodyJson().extractingPath("$.status").isEqualTo(status.value());

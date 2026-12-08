@@ -11,11 +11,11 @@ import com.financetracker.transaction.Transaction;
 import com.financetracker.user.AppUser;
 
 /**
- * Test data builders: create valid entities in one line and override only what a test cares about.
+ * Test data builders: create valid entities in one line and override only what a test cares about
  */
 public final class TestData {
 
-    // Shared across all builders so every default email is unique, even within one test.
+    // Shared across all builders so every default email is unique, even within one test
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
 
     private TestData() {
@@ -55,7 +55,7 @@ public final class TestData {
 
     public static final class CategoryBuilder {
 
-        // No default owner: categories.user_id is a foreign key, so a test must pass a saved user's id.
+        // No default owner: categories.user_id is a foreign key, so a test must pass a saved user's id
         private Long userId;
         private String name = "Category " + SEQUENCE.incrementAndGet();
         private TransactionType type = TransactionType.EXPENSE;
@@ -107,12 +107,12 @@ public final class TestData {
     }
 
     /**
-     * Reads like: {@code anExpense().in(food).amount("12.50").on("2026-11-03").build()}.
-     * The owner defaults to the category's owner; override it with {@code ownedBy} to test the composite FK.
+     * Reads like: {@code anExpense().in(food).amount("12.50").on("2026-11-03").build()}
+     * The owner defaults to the category's owner; override it with {@code ownedBy} to test the composite FK
      */
     public static final class TransactionBuilder {
 
-        // No default category: transactions.category_id is a foreign key, so a test must pass a saved category.
+        // No default category: transactions.category_id is a foreign key, so a test must pass a saved category
         private Category category;
         private Long userId;
         private TransactionType type;
@@ -169,7 +169,7 @@ public final class TestData {
 
     public static final class MonthlyBudgetBuilder {
 
-        // No default owner: monthly_budgets.user_id is a foreign key, so a test must pass a saved user's id.
+        // No default owner: monthly_budgets.user_id is a foreign key, so a test must pass a saved user's id
         private Long userId;
         private int year = 2026;
         private int month = 1;

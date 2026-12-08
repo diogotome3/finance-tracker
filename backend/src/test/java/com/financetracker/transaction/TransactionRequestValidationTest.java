@@ -24,12 +24,12 @@ import com.financetracker.common.domain.TransactionType;
 
 /**
  * Each validation rule on {@link TransactionRequest}, tested at its boundaries: one valid request with every field
- * at its lowest accepted value, one with every field at its highest, and one invalid request per rule.
+ * at its lowest accepted value, one with every field at its highest, and one invalid request per rule
  *
  * {@code @ReasonableDate}'s validator needs the Clock, so a plain {@code Validation.buildDefaultValidatorFactory()}
  * can't create it. Like DateConstraintsWiringTest, the validator gets a fixed Clock from Spring, but from a bare
  * bean factory instead of a whole application context: "today" is always 2026-06-15, so the last valid date is
- * 2027-06-15.
+ * 2027-06-15
  */
 class TransactionRequestValidationTest {
 
@@ -41,7 +41,7 @@ class TransactionRequestValidationTest {
         DefaultListableBeanFactory beans = new DefaultListableBeanFactory();
         beans.registerSingleton("clock", clock);
         LocalValidatorFactoryBean factory = new LocalValidatorFactoryBean();
-        // The same factory Spring Boot uses: it builds each ConstraintValidator as a bean, injecting the Clock.
+        // The same factory Spring Boot uses: it builds each ConstraintValidator as a bean, injecting the Clock
         factory.setConstraintValidatorFactory(new SpringConstraintValidatorFactory(beans));
         factory.afterPropertiesSet();
         return factory;

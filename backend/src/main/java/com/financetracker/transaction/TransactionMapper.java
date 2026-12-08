@@ -7,12 +7,12 @@ import com.financetracker.category.CategorySummary;
 
 /**
  * Converts between transactions and their DTOs. The service resolves the category (and checks it belongs to the
- * user and has the request's type) before calling this: the mapper only copies fields.
+ * user and has the request's type) before calling this: the mapper only copies fields
  */
 @Component
 public class TransactionMapper {
 
-    /** Reads the category's fields, so call it inside the transaction that loaded the (lazy) category. */
+    /** Reads the category's fields, so call it inside the transaction that loaded the (lazy) category */
     public TransactionResponse toResponse(Transaction transaction) {
         return new TransactionResponse(
             transaction.getId(),

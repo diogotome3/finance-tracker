@@ -7,8 +7,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 
 /**
- * The top of the generated OpenAPI spec (/v3/api-docs) and of Swagger UI (/swagger-ui.html).
- * springdoc builds the paths and schemas from the controllers; this bean only adds what it can't infer.
+ * The top of the generated OpenAPI spec (/v3/api-docs) and of Swagger UI (/swagger-ui.html)
+ * springdoc builds the paths and schemas from the controllers; this bean only adds what it can't infer
  */
 @Configuration
 public class OpenApiConfig {
@@ -23,7 +23,7 @@ public class OpenApiConfig {
                 .description(description(properties.currency().getCurrencyCode())));
     }
 
-    // Swagger UI renders the description as Markdown.
+    // Swagger UI renders the description as Markdown
     private static String description(String currency) {
         return """
                 REST API for a personal finance tracker: categories, income and expense transactions, \

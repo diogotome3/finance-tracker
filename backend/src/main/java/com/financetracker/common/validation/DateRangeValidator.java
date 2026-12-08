@@ -3,7 +3,7 @@ package com.financetracker.common.validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-/** Checks {@link ValidDateRange}. */
+/** Checks {@link ValidDateRange} */
 public class DateRangeValidator implements ConstraintValidator<ValidDateRange, DateRange> {
 
     @Override

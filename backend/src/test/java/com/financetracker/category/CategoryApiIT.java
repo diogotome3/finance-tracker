@@ -33,14 +33,14 @@ import com.financetracker.user.AppUserRepository;
 
 /**
  * The Categories API end to end: real HTTP to a running server, through security, controller and service, into
- * PostgreSQL with the real Flyway schema, constraints and V5 seed data.
+ * PostgreSQL with the real Flyway schema, constraints and V5 seed data
  *
  * No rollback: each request runs and commits on a server thread, so {@code @Transactional} on the test would
  * not undo it. Instead, {@link #restoreSeedState()} deletes everything the tests added after each one, leaving
- * only what Flyway inserted. Tests never modify seeded rows (they create their own), so this is enough.
+ * only what Flyway inserted. Tests never modify seeded rows (they create their own), so this is enough
  *
  * Every request acts as the default user (DefaultUserProvider). Data the API can't create (another user's
- * category, transactions) is inserted through the repositories.
+ * category, transactions) is inserted through the repositories
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
@@ -49,17 +49,17 @@ class CategoryApiIT {
 
     private static final String BASE = "/api/categories";
 
-    /** ISO-8601 in UTC: the trailing Z is what proves the zone. */
+    /** ISO-8601 in UTC: the trailing Z is what proves the zone */
     private static final String ISO_UTC = "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z";
 
-    /** V5__seed_default_user_and_categories.sql, sorted by type (EXPENSE < INCOME) then name. */
+    /** V5__seed_default_user_and_categories.sql, sorted by type (EXPENSE < INCOME) then name */
     private static final List<String> SEEDED_EXPENSES = List.of(
             "Entertainment", "Food & Groceries", "Health", "Housing", "Other", "Restaurants",
             "Shopping", "Sports", "Subscriptions", "Transportation", "Travel", "Utilities");
     private static final List<String> SEEDED_INCOMES = List.of(
             "Freelance", "Gifts", "Investments", "Other", "Salary");
 
-    /** The highest seeded category id, read before the first test changes anything. */
+    /** The highest seeded category id, read before the first test changes anything */
     private static Long lastSeededCategoryId;
 
     @Autowired
@@ -89,7 +89,7 @@ class CategoryApiIT {
 
     @AfterEach
     void restoreSeedState() {
-        // Foreign keys: transactions → categories → users.
+        // Foreign keys: transactions → categories → users
         jdbc.update("DELETE FROM transactions");
         jdbc.update("DELETE FROM categories WHERE user_id <> ? OR id > ?", defaultUserId(), lastSeededCategoryId);
         jdbc.update("DELETE FROM app_users WHERE id <> ?", defaultUserId());
@@ -100,7 +100,7 @@ class CategoryApiIT {
 
         @Test
         void createGetUpdateDelete() {
-            // Create: 201, and Location points at the new category.
+            // Create: 201, and Location points at the new category
             EntityExchangeResult<CategoryResponse> created = client.post().uri(BASE)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body("""
@@ -115,7 +115,7 @@ class CategoryApiIT {
             assertThat(location).isNotNull();
             assertThat(location.getPath()).isEqualTo(BASE + "/" + body.id());
 
-            // Get, by following Location.
+            // Get, by following Location
             client.get().uri(location)
                     .exchange()
                     .expectStatus().isOk()
@@ -126,7 +126,7 @@ class CategoryApiIT {
                     .jsonPath("$.description").isEqualTo("Beans")
                     .jsonPath("$.color").isEqualTo("#6F4E37");
 
-            // Update: every field changes, including the type (no transactions use it yet).
+            // Update: every field changes, including the type (no transactions use it yet)
             CategoryResponse updated = client.put().uri(location)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body("""
@@ -139,14 +139,14 @@ class CategoryApiIT {
             assertThat(updated.type()).isEqualTo(INCOME);
             assertThat(updated.description()).isNull();
 
-            // The change was committed, not only returned.
+            // The change was committed, not only returned
             CategoryResponse reloaded = getCategory(body.id());
             assertThat(reloaded.name()).isEqualTo("Coffee Shops");
             assertThat(reloaded.type()).isEqualTo(INCOME);
             assertThat(reloaded.description()).isNull();
             assertThat(reloaded.color()).isEqualTo("#000000");
 
-            // Delete: 204, then it's gone.
+            // Delete: 204, then it's gone
             client.delete().uri(location).exchange().expectStatus().isNoContent().expectBody().isEmpty();
             client.get().uri(location).exchange().expectStatus().isNotFound();
             assertThat(categories.existsById(body.id())).isFalse();
@@ -220,7 +220,7 @@ class CategoryApiIT {
 
         @Test
         void creatingANameThatDiffersOnlyInCase_is409() {
-            // "Salary" is seeded as INCOME.
+            // "Salary" is seeded as INCOME
             client.post().uri(BASE)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body("""
@@ -254,7 +254,7 @@ class CategoryApiIT {
 
         @Test
         void sameNameWithTheOtherType_isAllowed() {
-            // "Salary" exists as INCOME only.
+            // "Salary" exists as INCOME only
             assertThat(create("Salary", EXPENSE).type()).isEqualTo(EXPENSE);
         }
 
@@ -303,7 +303,7 @@ class CategoryApiIT {
 
         @Test
         void renamingACategoryUsedByATransaction_isAllowed() {
-            // Only the type is locked by transactions; the name, description and colour can change.
+            // Only the type is locked by transactions; the name, description and colour can change
             CategoryResponse coffee = create("Coffee", EXPENSE);
             useInTransactions(coffee.id(), 1);
 
@@ -408,7 +408,7 @@ class CategoryApiIT {
 
             assertThat(after.createdAt()).isEqualTo(before.createdAt());
             assertThat(after.updatedAt()).isAfter(before.updatedAt());
-            // What PUT returns must be what was stored.
+            // What PUT returns must be what was stored
             assertThat(updated.updatedAt()).isEqualTo(after.updatedAt());
         }
 
@@ -446,7 +446,7 @@ class CategoryApiIT {
                 .expectBody(CategoryResponse.class).returnResult().getResponseBody();
     }
 
-    /** There is no transactions endpoint yet, so they go straight into the repository. */
+    /** There is no transactions endpoint yet, so they go straight into the repository */
     private void useInTransactions(long categoryId, int count) {
         Category category = categories.findById(categoryId).orElseThrow();
         for (int i = 0; i < count; i++) {

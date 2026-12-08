@@ -23,16 +23,16 @@ import com.financetracker.user.AppUser;
 import com.financetracker.user.AppUserRepository;
 
 /**
- * Proves a fresh database is fully migrated and seeded.
+ * Proves a fresh database is fully migrated and seeded
  * The seed rows are visible even though @DataJpaTest rolls back: Flyway committed them
- * when the container started, before any test ran.
+ * when the container started, before any test ran
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(TestcontainersConfiguration.class)
 class MigrationIT {
 
-    // Matches app.default-user-id, which later phases use as the current user.
+    // Matches app.default-user-id, which later phases use as the current user
     private static final long DEFAULT_USER_ID = 1L;
 
     @Autowired
@@ -59,7 +59,7 @@ class MigrationIT {
     void defaultUserExistsWithId1() {
         AppUser defaultUser = users.findById(DEFAULT_USER_ID).orElseThrow();
 
-        // Check the email too, so we know it's the seeded user and not just any row with id 1.
+        // Check the email too, so we know it's the seeded user and not just any row with id 1
         assertThat(defaultUser.getEmail()).isEqualTo("default@financetracker.local");
         assertThat(defaultUser.getDisplayName()).isEqualTo("Default User");
     }
@@ -69,7 +69,7 @@ class MigrationIT {
         List<Category> seeded = categories.findAllByUserIdOrderByTypeAscNameAsc(DEFAULT_USER_ID);
 
         assertThat(seeded).hasSize(17);
-        // Exact names, not just counts: a typo like "Transportaion" must fail the test.
+        // Exact names, not just counts: a typo like "Transportaion" must fail the test
         assertThat(seeded)
                 .filteredOn(category -> category.getType() == EXPENSE)
                 .extracting(Category::getName)
@@ -84,7 +84,7 @@ class MigrationIT {
 
     @Test
     void everySeededCategoryHasAColor() {
-        // The CHECK constraint already guarantees the #RRGGBB format; this proves none was left NULL.
+        // The CHECK constraint already guarantees the #RRGGBB format; this proves none was left NULL
         assertThat(categories.findAllByUserIdOrderByTypeAscNameAsc(DEFAULT_USER_ID))
                 .extracting(Category::getColor)
                 .doesNotContainNull();
