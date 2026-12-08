@@ -22,6 +22,8 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 import com.financetracker.category.Category;
@@ -203,11 +205,36 @@ class TransactionRepositoryIT {
     // --- Repository methods ---
 
     @Test
-    void findByIdAndUserId_returnsTransactionOnlyForItsOwner() {
+    void findByIdAndUserId_returnsTransactionOnlyForItsOwner_withItsCategoryLoaded() {
         Transaction saved = transactions.saveAndFlush(anIncome().in(salary).build());
+        entityManager.clear();   // otherwise the category is already in Hibernate's cache, loaded or not
 
-        assertThat(transactions.findByIdAndUserId(saved.getId(), user.getId())).contains(saved);
+        assertThat(transactions.findByIdAndUserId(saved.getId(), user.getId()))
+                .hasValueSatisfying(t -> assertThat(Hibernate.isInitialized(t.getCategory())).isTrue());
         assertThat(transactions.findByIdAndUserId(saved.getId(), otherUser.getId())).isEmpty();
+    }
+
+    @Test
+    void findAllByUserId_returnsOnlyTheUsersTransactions_newestFirst_withTheirCategoriesLoaded() {
+        Category othersFood = categories.saveAndFlush(aCategory().ownedBy(otherUser.getId()).withType(EXPENSE).build());
+        transactions.saveAndFlush(anExpense().in(othersFood).on("2026-12-01").build());   // newest, but not the user's
+        Transaction oldest = transactions.saveAndFlush(anExpense().in(food).on("2026-03-01").build());
+        Transaction tiedFirst = transactions.saveAndFlush(anIncome().in(salary).on("2026-05-01").build());
+        Transaction tiedSecond = transactions.saveAndFlush(anExpense().in(food).on("2026-05-01").build());
+        entityManager.clear();
+
+        // A page smaller than the result, so the count query is exercised too.
+        Page<Transaction> firstPage = transactions.findAllByUserId(user.getId(),
+                PageRequest.of(0, 2, TransactionRepository.NEWEST_FIRST));
+        Page<Transaction> secondPage = transactions.findAllByUserId(user.getId(),
+                PageRequest.of(1, 2, TransactionRepository.NEWEST_FIRST));
+
+        // Same date: the higher id (saved later) comes first.
+        assertThat(firstPage.getContent()).containsExactly(tiedSecond, tiedFirst);
+        assertThat(secondPage.getContent()).containsExactly(oldest);
+        assertThat(firstPage.getTotalElements()).isEqualTo(3);
+        assertThat(firstPage.getContent())
+                .allSatisfy(t -> assertThat(Hibernate.isInitialized(t.getCategory())).isTrue());
     }
 
     @Test
