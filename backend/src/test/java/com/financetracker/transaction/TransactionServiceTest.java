@@ -10,9 +10,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -41,12 +43,12 @@ import com.financetracker.common.security.CurrentUserProvider;
 import com.financetracker.common.web.PageResponse;
 
 /**
- * Business rules of {@link TransactionService}, with the repositories and current user mocked.
+ * Business rules of {@link TransactionService}, with the repositories and current user mocked
  *
  * The mapper is the real one: it is a pure function, and mocking it would only add stubbing. Called directly
  * like this, the service has no Spring proxy, so {@code @Transactional} is not exercised here. The queries
  * themselves (ownership filter, order, category fetched in the same SELECT) are proven against PostgreSQL in
- * {@link TransactionRepositoryIT} and CategoryRepositoryIT.
+ * {@link TransactionRepositoryIT} and CategoryRepositoryIT
  */
 @ExtendWith(MockitoExtension.class)
 class TransactionServiceTest {
@@ -68,18 +70,18 @@ class TransactionServiceTest {
     void setUp() {
         service = new TransactionService(transactionRepository, categoryRepository, new TransactionMapper(),
                 currentUserProvider);
-        // Every service method asks for the current user, so this stub is used by every test (strict stubs).
+        // Every service method asks for the current user, so this stub is used by every test (strict stubs)
         when(currentUserProvider.currentUserId()).thenReturn(USER_ID);
     }
 
-    /** A category as a saved entity would look: with an id. */
+    /** A category as a saved entity would look: with an id */
     private static Category savedCategory(long id, String name, TransactionType type) {
         Category category = aCategory().ownedBy(USER_ID).withName(name).withType(type).build();
         ReflectionTestUtils.setField(category, "id", id);
         return category;
     }
 
-    /** A saved transaction: with an id, in a saved category. */
+    /** A saved transaction: with an id, in a saved category */
     private static Transaction savedTransaction(long id) {
         Transaction transaction = anExpense().in(savedCategory(3L, "Food", EXPENSE)).build();
         ReflectionTestUtils.setField(transaction, "id", id);
@@ -94,7 +96,7 @@ class TransactionServiceTest {
             when(transactionRepository.findAllByUserId(eq(USER_ID), any(Pageable.class))).thenAnswer(inv ->
                     new PageImpl<>(List.of(savedTransaction(42L)), inv.getArgument(1), 21));
 
-            // The client's sort is ignored: custom sorting comes in Phase 6.
+            // The client's sort is ignored: custom sorting comes in Phase 6
             PageResponse<TransactionResponse> result = service.list(PageRequest.of(1, 20, Sort.by("amount")));
 
             ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
@@ -123,7 +125,7 @@ class TransactionServiceTest {
         @Test
         void notFoundOrOwnedByAnotherUser_throwsResourceNotFound() {
             // Both cases look the same to the service: the lookup is scoped to the current user, so another
-            // user's transaction is simply not found (the filter is proven in TransactionRepositoryIT).
+            // user's transaction is simply not found (the filter is proven in TransactionRepositoryIT)
             when(transactionRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.get(42L))
@@ -168,7 +170,7 @@ class TransactionServiceTest {
 
         @Test
         void categoryNotFoundOrOwnedByAnotherUser_throwsBusinessRule_andSavesNothing() {
-            // Like get: scoped to the current user, another user's category is simply not found.
+            // Like get: scoped to the current user, another user's category is simply not found
             when(categoryRepository.findByIdAndUserId(99L, USER_ID)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> service.create(request(EXPENSE, 99L)))
@@ -186,6 +188,106 @@ class TransactionServiceTest {
                     .isInstanceOf(BusinessRuleException.class)
                     .hasMessage("Category 'Food' is for expense transactions, not income");
             verify(transactionRepository, never()).save(any());
+        }
+    }
+
+    @Nested
+    class Update {
+
+        /** Moves the transaction to category 1, Salary (INCOME), and changes every other field too */
+        private static TransactionRequest salaryRequest(long categoryId) {
+            return new TransactionRequest("November pay", new BigDecimal("2500.00"), INCOME, categoryId,
+                    LocalDate.of(2026, 6, 1), "Bonus included");
+        }
+
+        @Test
+        void notFoundOrOwnedByAnotherUser_throwsResourceNotFound_andChecksNothingElse() {
+            when(transactionRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.update(42L, salaryRequest(1L)))
+                    .isInstanceOf(ResourceNotFoundException.class)
+                    .hasMessage("Transaction 42 not found");
+            // The URL is checked before the body: no 422 for a transaction the user can't see
+            verifyNoInteractions(categoryRepository);
+            verify(transactionRepository, never()).saveAndFlush(any());
+        }
+
+        @Test
+        void categoryNotFoundOrOwnedByAnotherUser_throwsBusinessRule_andChangesNothing() {
+            Transaction transaction = savedTransaction(42L);
+            when(transactionRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.of(transaction));
+            when(categoryRepository.findByIdAndUserId(99L, USER_ID)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.update(42L, salaryRequest(99L)))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasMessage("Category 99 does not exist");
+            assertThat(transaction.getCategory().getName()).isEqualTo("Food");
+            verify(transactionRepository, never()).saveAndFlush(any());
+        }
+
+        @Test
+        void typeDifferentFromTheNewCategorys_throwsBusinessRule_andChangesNothing() {
+            Transaction transaction = savedTransaction(42L);
+            when(transactionRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.of(transaction));
+            when(categoryRepository.findByIdAndUserId(5L, USER_ID))
+                    .thenReturn(Optional.of(savedCategory(5L, "Transport", EXPENSE)));
+
+            assertThatThrownBy(() -> service.update(42L, salaryRequest(5L)))
+                    .isInstanceOf(BusinessRuleException.class)
+                    .hasMessage("Category 'Transport' is for expense transactions, not income");
+            assertThat(transaction.getDescription()).isNotEqualTo("November pay");
+            verify(transactionRepository, never()).saveAndFlush(any());
+        }
+
+        @Test
+        void movingAnExpenseToAnIncomeCategory_replacesEveryField_andReturnsTheFlushedState() {
+            Transaction transaction = savedTransaction(42L);   // an EXPENSE in Food
+            Category salary = savedCategory(1L, "Salary", INCOME);
+            when(transactionRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.of(transaction));
+            when(categoryRepository.findByIdAndUserId(1L, USER_ID)).thenReturn(Optional.of(salary));
+            Instant flushedAt = Instant.parse("2026-06-02T10:00:00Z");
+            when(transactionRepository.saveAndFlush(transaction)).thenAnswer(inv -> {
+                // What auditing does during the real flush. A response mapped before it would miss this value
+                ReflectionTestUtils.setField(transaction, "updatedAt", flushedAt);
+                return transaction;
+            });
+
+            TransactionResponse result = service.update(42L, salaryRequest(1L));
+
+            assertThat(transaction.getCategory()).isSameAs(salary);
+            assertThat(transaction.getType()).isEqualTo(INCOME);
+            assertThat(transaction.getDescription()).isEqualTo("November pay");
+            assertThat(transaction.getAmount()).isEqualByComparingTo("2500.00");
+            assertThat(transaction.getTransactionDate()).isEqualTo(LocalDate.of(2026, 6, 1));
+            assertThat(transaction.getNotes()).isEqualTo("Bonus included");
+            assertThat(result.id()).isEqualTo(42L);
+            assertThat(result.category().name()).isEqualTo("Salary");
+            assertThat(result.updatedAt()).isEqualTo(flushedAt);
+        }
+    }
+
+    @Nested
+    class Delete {
+
+        @Test
+        void notFoundOrOwnedByAnotherUser_throwsResourceNotFound_andDeletesNothing() {
+            when(transactionRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.delete(42L))
+                    .isInstanceOf(ResourceNotFoundException.class)
+                    .hasMessage("Transaction 42 not found");
+            verify(transactionRepository, never()).delete(any());
+            verify(transactionRepository, never()).deleteById(any());
+        }
+
+        @Test
+        void found_deletesTheLoadedTransaction() {
+            Transaction transaction = savedTransaction(42L);
+            when(transactionRepository.findByIdAndUserId(42L, USER_ID)).thenReturn(Optional.of(transaction));
+
+            service.delete(42L);
+
+            verify(transactionRepository).delete(transaction);
         }
     }
 }
