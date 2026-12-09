@@ -6,6 +6,6 @@ CREATE TABLE monthly_budgets (
     amount            NUMERIC(12, 2) NOT NULL CHECK (amount >= 0),   -- 0 = no spending planned
     created_at        TIMESTAMPTZ    NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ    NOT NULL DEFAULT now(),
-    -- One budget per user per month. Also the index for "this month's budget" and "a year's budgets"
+    -- One budget per user per month. Also the index for "this month's budget" and "a year's budgets".
     CONSTRAINT uq_monthly_budgets_user_period UNIQUE (user_id, budget_year, budget_month)
 );

@@ -1,13 +1,13 @@
--- Default user: the owner of all data until authentication exists (decision D2)
+-- Default user: the owner of all data until authentication exists (decision D2).
 -- No explicit id: it's GENERATED ALWAYS, and on a fresh database this first row gets id 1
 -- (app.default-user-id). Forcing id 1 with OVERRIDING SYSTEM VALUE would leave the identity
--- counter at 1, so the next user created would collide with it
+-- counter at 1, so the next user created would collide with it.
 INSERT INTO app_users (email, display_name)
 VALUES ('default@financetracker.local', 'Default User');
 
 -- Starting categories for the default user. The user is looked up by email rather than
--- hardcoding user_id = 1, so the categories always belong to the row inserted above
--- "Other" exists once per type: uniqueness is (user_id, type, lower(name))
+-- hardcoding user_id = 1, so the categories always belong to the row inserted above.
+-- "Other" exists once per type: uniqueness is (user_id, type, lower(name)).
 INSERT INTO categories (user_id, name, type, color)
 SELECT u.id, c.name, c.type, c.color
 FROM app_users u
