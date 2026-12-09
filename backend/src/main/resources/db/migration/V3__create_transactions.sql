@@ -10,7 +10,7 @@ CREATE TABLE transactions (
     created_at        TIMESTAMPTZ    NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ    NOT NULL DEFAULT now(),
     -- Same user AND same type as the category. NO ACTION (the default) rather than RESTRICT,
-    -- so deleting a user still cascades to both categories and transactions in one statement
+    -- so deleting a user still cascades to both categories and transactions in one statement.
     CONSTRAINT fk_transactions_category FOREIGN KEY (category_id, user_id, type) REFERENCES categories (id, user_id, type)
 );
 
