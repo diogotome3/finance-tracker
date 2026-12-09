@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.client.RestTestClient;
 
 import com.financetracker.common.config.AppProperties;
 import com.financetracker.common.domain.TransactionType;
+import com.financetracker.support.DatabaseCleaner;
 import com.financetracker.support.TestcontainersConfiguration;
 import com.financetracker.transaction.TransactionRepository;
 import com.financetracker.user.AppUser;
@@ -36,15 +37,15 @@ import com.financetracker.user.AppUserRepository;
  * PostgreSQL with the real Flyway schema, constraints and V5 seed data
  *
  * No rollback: each request runs and commits on a server thread, so {@code @Transactional} on the test would
- * not undo it. Instead, {@link #restoreSeedState()} deletes everything the tests added after each one, leaving
- * only what Flyway inserted. Tests never modify seeded rows (they create their own), so this is enough
+ * not undo it. Instead, {@link DatabaseCleaner} deletes everything the tests added after each one, leaving
+ * only what Flyway inserted
  *
  * Every request acts as the default user (DefaultUserProvider). Data the API can't create (another user's
  * category, transactions) is inserted through the repositories
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, DatabaseCleaner.class})
 class CategoryApiIT {
 
     private static final String BASE = "/api/categories";
@@ -58,9 +59,6 @@ class CategoryApiIT {
             "Shopping", "Sports", "Subscriptions", "Transportation", "Travel", "Utilities");
     private static final List<String> SEEDED_INCOMES = List.of(
             "Freelance", "Gifts", "Investments", "Other", "Salary");
-
-    /** The highest seeded category id, read before the first test changes anything */
-    private static Long lastSeededCategoryId;
 
     @Autowired
     private RestTestClient client;
@@ -80,19 +78,12 @@ class CategoryApiIT {
     @Autowired
     private TransactionRepository transactions;
 
-    @BeforeEach
-    void rememberSeedState() {
-        if (lastSeededCategoryId == null) {
-            lastSeededCategoryId = jdbc.queryForObject("SELECT max(id) FROM categories", Long.class);
-        }
-    }
+    @Autowired
+    private DatabaseCleaner databaseCleaner;
 
     @AfterEach
     void restoreSeedState() {
-        // Foreign keys: transactions → categories → users
-        jdbc.update("DELETE FROM transactions");
-        jdbc.update("DELETE FROM categories WHERE user_id <> ? OR id > ?", defaultUserId(), lastSeededCategoryId);
-        jdbc.update("DELETE FROM app_users WHERE id <> ?", defaultUserId());
+        databaseCleaner.restoreSeedState();
     }
 
     @Nested
